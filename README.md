@@ -1,4 +1,4 @@
-```markdown
+`````markdown
 # Master-Montagem 🛠️
 
 Solução de alta performance para gestão e apresentação de serviços de montagem de móveis e reparos residenciais. Projeto desenvolvido com foco em conversão (SEO Local) e integridade de dados.
@@ -83,4 +83,4 @@ npm run dev
 
 O arquivo foi estruturado para refletir a separação de interesses (SOC) que você aplica em seus projetos. Deseja que eu realize o commit deste arquivo diretamente no seu GitHub?
 
-```
+`````
