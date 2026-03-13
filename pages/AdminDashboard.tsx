@@ -255,6 +255,24 @@ const AdminDashboard: React.FC = () => {
                               </div>
                             </div>
                           </div>
+                          {lead.photo_url && (
+                            <div className="mt-6">
+                              <label className="text-[9px] font-black text-slate-600 uppercase tracking-widest block mb-3">Mídia Anexada</label>
+                              <div className="flex gap-4">
+                                <a 
+                                  href={lead.photo_url} 
+                                  target="_blank" 
+                                  rel="noreferrer" 
+                                  className="w-32 h-32 rounded-[1.5rem] overflow-hidden border border-white/10 hover:border-amber-500 transition-all group/img relative"
+                                >
+                                  <img src={lead.photo_url} className="w-full h-full object-cover group-hover/img:scale-110 transition-transform duration-500" alt="Midia" />
+                                  <div className="absolute inset-0 bg-slate-950/40 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center">
+                                    <ExternalLink size={20} className="text-white" />
+                                  </div>
+                                </a>
+                              </div>
+                            </div>
+                          )}
                         </div>
 
                         <div className="flex flex-row md:flex-col gap-3 justify-end items-stretch border-t md:border-t-0 md:border-l border-white/5 pt-6 md:pt-0 md:pl-8">
@@ -400,6 +418,10 @@ const AdminDashboard: React.FC = () => {
                           <label className="block text-[11px] font-black uppercase text-slate-500 mb-3 ml-2 tracking-widest">Endereço Completo</label>
                           <input name="full_address" defaultValue={editingItem?.full_address} placeholder="Rua, Número, Bairro - Cidade" className="w-full bg-slate-950 border border-white/10 rounded-2xl p-5 outline-none focus:border-amber-500/50 text-white transition-all shadow-inner font-bold" />
                         </div>
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-black uppercase text-slate-500 mb-3 ml-2 tracking-widest">Link da Foto / Mídia</label>
+                        <input name="photo_url" defaultValue={editingItem?.photo_url} placeholder="https://..." className="w-full bg-slate-950 border border-white/10 rounded-2xl p-5 outline-none focus:border-amber-500/50 text-white transition-all shadow-inner font-bold" />
                       </div>
                     </div>
                   ) : (

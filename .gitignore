@@ -22,3 +22,30 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# --- SEGURANÇA ---
+# Nunca suba sua chave da API da Groq para o GitHub
+.env
+
+# --- DEPENDÊNCIAS ---
+# Pastas de pacotes instalados
+node_modules/
+
+# --- COMPILAÇÃO ---
+# Pasta de saída do TypeScript definida no tsconfig.json
+dist/
+*.tsbuildinfo
+
+# --- ARQUIVOS GERADOS PELO VIBETOOLKIT ---
+# Evita que resumos e blueprints de outros projetos sejam commitados
+_AI_CONTEXT_*
+_COPIAR_TUDO__*
+_INTELIGENTE__*
+_MANUAL__*
+
+# --- ARQUIVOS TEMPORÁRIOS E SISTEMA ---
+# Arquivo de registro de erros do script de instalação
+install-vibe-menu.reg
+npm-debug.log*
+.DS_Store
+Thumbs.db

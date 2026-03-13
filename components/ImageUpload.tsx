@@ -79,13 +79,13 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ onUploadSuccess, defaultImage
   return (
     <div className="space-y-4">
       <div 
-        className={`relative h-64 rounded-3xl border-2 border-dashed transition-all overflow-hidden flex flex-col items-center justify-center gap-4 ${
-          preview ? 'border-amber-500/50 bg-slate-950' : 'border-white/10 bg-slate-950/50 hover:border-amber-500/30'
+        className={`relative min-h-[160px] md:h-64 rounded-3xl border-2 border-dashed transition-all overflow-hidden flex flex-col items-center justify-center gap-4 ${
+          preview ? 'border-amber-500/50 bg-slate-900' : 'border-slate-200 bg-slate-50 hover:border-amber-500/30'
         }`}
       >
         {preview ? (
           <>
-            <img src={preview} alt="Preview" className="w-full h-full object-cover" />
+            <img src={preview} alt="Preview" className="w-full h-full object-cover max-h-64" />
             <div className="absolute inset-0 bg-slate-950/40 backdrop-blur-sm opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center">
               <button 
                 type="button"
@@ -101,18 +101,18 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ onUploadSuccess, defaultImage
             onClick={() => !isUploading && fileInputRef.current?.click()}
             className={`cursor-pointer flex flex-col items-center gap-4 p-8 text-center group ${isUploading ? 'pointer-events-none' : ''}`}
           >
-            <div className="w-16 h-16 bg-white/5 rounded-2xl flex items-center justify-center group-hover:bg-amber-500 group-hover:scale-110 transition-all duration-500">
+            <div className="w-16 h-16 bg-white shadow-sm border border-slate-100 rounded-2xl flex items-center justify-center group-hover:bg-amber-500 group-hover:scale-110 transition-all duration-500">
               {isUploading ? (
-                <Loader2 size={32} className="text-amber-500 animate-spin group-hover:text-slate-950" />
+                <Loader2 size={32} className="text-amber-500 animate-spin group-hover:text-slate-900" />
               ) : (
-                <Upload size={32} className="text-slate-500 group-hover:text-slate-950" />
+                <Upload size={32} className="text-slate-400 group-hover:text-slate-900" />
               )}
             </div>
             <div>
-              <p className="text-white font-black uppercase text-xs tracking-widest mb-1">
-                {isUploading ? 'Enviando Arquivo...' : 'Carregar Foto do Projeto'}
+              <p className="text-slate-900 font-black uppercase text-xs tracking-widest mb-1">
+                {isUploading ? 'Enviando Arquivo...' : 'Anexar Foto'}
               </p>
-              <p className="text-slate-500 text-[10px] font-bold uppercase tracking-tighter">PNG, JPG ou WEBP até 5MB</p>
+              <p className="text-slate-400 text-[10px] font-bold uppercase tracking-tighter">PNG, JPG ou WEBP até 5MB</p>
             </div>
           </div>
         )}

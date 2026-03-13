@@ -58,7 +58,7 @@
         "mw_0_start": {
             "type": "message",
             "set": {
-                "service_type": "microondas"
+                "service_type": "Micro-ondas (conserto)"
             },
             "text": "Fechado. Em 30s eu entendo o problema e te mando uma mensagem pronta pro WhatsApp. Vamos lá.",
             "next": "mw_1_symptom_primary"
@@ -70,36 +70,57 @@
                 {
                     "id": "mw_not_heating",
                     "label": "Liga, mas NÃO esquenta",
+                    "set": {
+                        "symptom_primary": "Liga, mas NÃO esquenta"
+                    },
                     "next": "mw_2_not_heating"
                 },
                 {
                     "id": "mw_noise",
                     "label": "Barulho/estalo/cheiro estranho",
+                    "set": {
+                        "symptom_primary": "Barulho/estalo/cheiro estranho"
+                    },
                     "next": "mw_2_noise"
                 },
                 {
                     "id": "mw_no_power",
                     "label": "Não liga / sem sinais",
+                    "set": {
+                        "symptom_primary": "Não liga / sem sinais"
+                    },
                     "next": "mw_2_no_power"
                 },
                 {
                     "id": "mw_turntable",
                     "label": "Prato não gira / gira irregular",
+                    "set": {
+                        "symptom_primary": "Prato não gira / gira irregular"
+                    },
                     "next": "mw_2_turntable"
                 },
                 {
                     "id": "mw_sparks",
                     "label": "Faz faísca/arco dentro",
+                    "set": {
+                        "symptom_primary": "Faz faísca/arco dentro"
+                    },
                     "next": "mw_2_sparks"
                 },
                 {
                     "id": "mw_door",
                     "label": "Porta com folga / não fecha direito",
+                    "set": {
+                        "symptom_primary": "Porta com folga / não fecha direito"
+                    },
                     "next": "mw_2_door"
                 },
                 {
                     "id": "mw_other",
                     "label": "Outro / não sei explicar",
+                    "set": {
+                        "symptom_primary": "Outro / não sei explicar"
+                    },
                     "next": "mw_2_other"
                 }
             ]
@@ -357,7 +378,7 @@
         },
         "mw_9b_capture_media": {
             "type": "input",
-            "text": "Cole aqui o link da mídia (ou ignore e seguimos):",
+            "text": "Se quiser agilizar: envie uma foto ou cole o link aqui:",
             "field": "photo_url",
             "next": "mw_10_generate_whatsapp"
         },
@@ -365,7 +386,7 @@
             "type": "compute",
             "compute": {
                 "lead_summary": {
-                    "template": "Micro-ondas: {symptom_primary}. Início: {mw_started}. Uso: {mw_usage}. Marca/modelo: {brand_model}. Local: {city_or_neighborhood}. Observações: {mw_heat_level}{mw_power_state}{mw_turntable_only}{mw_door_issue}{mw_red_flag}."
+                    "template": "\n    - Micro-ondas: {symptom_primary}. \n    - Início: {mw_started}. \n    - Uso: {mw_usage}. \n    - Marca/modelo: {brand_model}. \n    - Observações: {mw_heat_level}{mw_power_state}{mw_turntable_only}{mw_door_issue}{mw_red_flag}."
                 },
                 "priority": {
                     "if": [
@@ -383,7 +404,7 @@
         "fm_0_start": {
             "type": "message",
             "set": {
-                "service_type": "montagem_moveis"
+                "service_type": "Montagem de Móveis"
             },
             "text": "Boa. Vou entender seu móvel e te mandar uma mensagem pronta pro WhatsApp com tudo que importa pra orçamento.",
             "next": "fm_1_item_type"
@@ -560,7 +581,7 @@
         },
         "fm_8b_capture_media": {
             "type": "input",
-            "text": "Cole o link da foto/vídeo:",
+            "text": "Envie uma foto ou cole o link aqui:",
             "field": "photo_url",
             "next": "fm_9_generate_whatsapp"
         },
@@ -568,7 +589,7 @@
             "type": "compute",
             "compute": {
                 "lead_summary": {
-                    "template": "Montagem de móveis: {fm_item}. Estado: {fm_state}. Problema: {fm_issue}. Marca: {brand_model}. Local: {city_or_neighborhood}."
+                    "template": "\n    - Montagem de móveis: {fm_item}. \n    - Estado: {fm_state}. \n    - Problema: {fm_issue}. \n    - Marca: {brand_model}."
                 }
             },
             "next": "node_whatsapp_out"
@@ -579,10 +600,12 @@
             "whatsapp": {
                 "phone_e164_field": "internal_provider_phone",
                 "message_template": [
-                    "*Olá!* Quero um orçamento ✅",
+                    "*Olá!* Quero um orçamento!",
                     "",
                     "*Serviço:* {service_type}",
+                    "",
                     "*Resumo:* {lead_summary}",
+                    "",
                     "*Local:* {city_or_neighborhood}",
                     "*Nome:* {contact_name}",
                     "*WhatsApp p/ retorno:* {whatsapp_number}",

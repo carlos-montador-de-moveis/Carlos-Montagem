@@ -7,6 +7,7 @@ interface LeadData {
   whatsapp: string;
   cep: string;
   address: string;
+  photo_url?: string;
 }
 
 export const trackAndRedirect = async (data: LeadData, customMessage?: string) => {
@@ -21,6 +22,7 @@ ${data.cep ? `📬 *CEP:* ${data.cep}\n` : ''}
 📝 *Detalhes:* 
 ${data.service}
 
+${data.photo_url ? `📸 *Foto:* ${data.photo_url}\n` : ''}
 ---
 _Solicitado via Carlos Montagem_`;
 
@@ -35,6 +37,7 @@ _Solicitado via Carlos Montagem_`;
         service_type: data.service,
         cep: data.cep,
         full_address: data.address,
+        photo_url: data.photo_url || null,
         status: 'novo'
       }
     ]);
@@ -43,6 +46,6 @@ _Solicitado via Carlos Montagem_`;
   } finally {
     // Redirecionamento seguro utilizando encodeURIComponent
     const url = `https://wa.me/${phone}?text=${encodeURIComponent(finalMessage)}`;
-    window.open(url, '_blank');
+    window.location.assign(url);
   }
 };
