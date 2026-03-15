@@ -2,70 +2,68 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Send, Bot, Loader2, ArrowRight } from 'lucide-react';
 import { useWizard } from '../lib/WizardContext';
-import leadBrain from '../lib/leadBrain.json';
-import { trackAndRedirect } from '../lib/leadTracker';
+import {
+  carlosMontagemLeadBrain,
+  CarlosLeadAnswers,
+  validateCarlosLeadField,
+  buildCarlosLeadSummary,
+  detectCarlosLeadProfile,
+  getCarlosLeadProfileLabel,
+  buildCarlosMontagemWhatsAppUrl
+} from '../lib/carlosMontagemLeadBrain';
 import ImageUpload from './ImageUpload';
 
 type ChatMessage = {
     id: string;
     sender: 'bot' | 'user';
-    text: string;
-};
-
-type LeadBrainNode = {
-    type?: 'message' | 'choice' | 'input' | 'compute' | 'output';
-    text?: string;
-    next?: string;
-    field?: string;
-    set?: Record<string, unknown>;
-    choices?: Array<{
-        id: string;
-        label: string;
-        next: string;
-        set?: Record<string, unknown>;
-    }>;
-    compute?: any;
-    whatsapp?: {
-        phone_e164_field: string;
-        message_template: string[];
-    };
+    text: string | React.ReactNode;
 };
 
 export default function ConversationWizard() {
     const { isOpen, closeWizard } = useWizard();
 
-    const [currentNodeId, setCurrentNodeId] = useState<string>((leadBrain as any).entry);
+    const [currentNodeId, setCurrentNodeId] = useState<string>(carlosMontagemLeadBrain.startStepId);
     const [chatHistory, setChatHistory] = useState<ChatMessage[]>([]);
-    const [leadData, setLeadData] = useState<Record<string, any>>({});
-    const leadDataRef = useRef<Record<string, any>>({});
+    const [leadData, setLeadData] = useState<CarlosLeadAnswers>({});
+    const leadDataRef = useRef<CarlosLeadAnswers>({});
+    
     const [isTyping, setIsTyping] = useState(false);
     const [inputVal, setInputVal] = useState('');
+    const [inputError, setInputError] = useState<string | null>(null);
     const [isRedirecting, setIsRedirecting] = useState(false);
+    
     const chatEndRef = useRef<HTMLDivElement>(null);
     const typingTimeoutRef = useRef<number | null>(null);
+    const chatHistoryRef = useRef<ChatMessage[]>([]);
 
     useEffect(() => {
         leadDataRef.current = leadData;
     }, [leadData]);
 
     useEffect(() => {
+        chatHistoryRef.current = chatHistory;
+    }, [chatHistory]);
+
+    useEffect(() => {
         const timer = setTimeout(() => {
             chatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
         }, 150);
         return () => clearTimeout(timer);
-    }, [chatHistory, isTyping, isRedirecting]);
+    }, [chatHistory, isTyping, isRedirecting, inputError]);
 
     useEffect(() => {
         if (isOpen) {
-            document.body.style.overflow = 'hidden'; // Evita scroll na página no mobile
+            document.body.style.overflow = 'hidden';
         } else {
             document.body.style.overflow = 'unset';
-            setCurrentNodeId((leadBrain as any).entry);
+            setCurrentNodeId(carlosMontagemLeadBrain.startStepId);
             setChatHistory([]);
+            chatHistoryRef.current = [];
             setLeadData({});
             leadDataRef.current = {};
             setIsTyping(false);
             setInputVal('');
+            setInputError(null);
             setIsRedirecting(false);
             if (typingTimeoutRef.current) {
                 window.clearTimeout(typingTimeoutRef.current);
@@ -74,21 +72,10 @@ export default function ConversationWizard() {
         }
     }, [isOpen]);
 
-    const formatTemplate = (templateArr: string[], data: any) => {
-        let text = templateArr.join('\n');
-        text = text.replace(/\{#if (\w+)\}([\s\S]*?)\{\/if\}/g, (_, field, content) => {
-            return data[field] ? content : '';
-        });
-        text = text.replace(/\{(\w+)\}/g, (_, field) => {
-            return data[field] || '';
-        });
-        return text.trim();
-    };
-
     useEffect(() => {
         if (!isOpen) return;
         let isMounted = true;
-        const node: LeadBrainNode | undefined = ((leadBrain as any).nodes as any)[currentNodeId];
+        const node = carlosMontagemLeadBrain.steps[currentNodeId];
         if (!node) return;
 
         const sleep = (ms: number) =>
@@ -97,57 +84,63 @@ export default function ConversationWizard() {
             });
 
         const processNode = async () => {
-            if (node.set) {
-                setLeadData((prev) => ({ ...prev, ...node.set }));
-            }
+            setIsTyping(true);
+            const delay = Math.min(Math.max((node.question.length) * 15, 600), 1200);
+            await sleep(delay);
+            if (!isMounted) return;
+            setIsTyping(false);
 
-            if (node.text) {
-                setIsTyping(true);
-                const delay = Math.min(Math.max((node.text.length) * 15, 600), 1200);
-                await sleep(delay);
+            setChatHistory((prev) => [
+                ...prev,
+                { id: `${currentNodeId}-${Date.now()}`, sender: 'bot', text: node.question },
+            ]);
+
+            if (node.helpText) {
+                await sleep(400);
                 if (!isMounted) return;
-                setIsTyping(false);
-
                 setChatHistory((prev) => [
                     ...prev,
-                    { id: `${currentNodeId}-${Date.now()}`, sender: 'bot', text: node.text! },
+                    { id: `${currentNodeId}-help-${Date.now()}`, sender: 'bot', text: node.helpText! },
                 ]);
             }
 
-            if (node.type === 'compute') {
-                const currentData = { ...leadDataRef.current };
-                if (node.compute?.lead_summary?.template) {
-                    let summaryStr: string = node.compute.lead_summary.template;
-                    summaryStr = summaryStr.replace(/{(\w+)}/g, (_match: string, p1: string) => {
-                        const val = currentData[p1];
-                        if (val === true) return ` (sim)`;
-                        if (val === false) return ` (não)`;
-                        return val ? String(val) : '';
-                    });
-                    currentData.lead_summary = summaryStr.trim();
-                }
-                setLeadData(currentData);
-                if (node.next) setCurrentNodeId(node.next);
-                return;
-            }
-
-            if (node.type === 'message' && node.next) {
-                const hasInteractive = (Array.isArray(node.choices) && node.choices.length > 0);
-                if (!hasInteractive) {
-                    await sleep(300);
-                    if (!isMounted) return;
-                    setCurrentNodeId(node.next);
-                }
-            }
-
-            if (node.type === 'output') {
-                await sleep(1200);
+            if (node.type === 'summary') {
+                await sleep(500);
                 if (!isMounted) return;
-                handleWhatsAppRedirect(node);
+                
+                const summaryItems = buildCarlosLeadSummary(leadDataRef.current);
+                const profile = detectCarlosLeadProfile(leadDataRef.current);
+                const profileLabel = getCarlosLeadProfileLabel(profile);
+                
+                const summaryContent = (
+                    <div className="flex flex-col gap-2 text-[14px] w-full mt-1">
+                        <div className="font-bold text-amber-600 mb-2 border-b border-slate-200 pb-2">
+                            {profileLabel}
+                        </div>
+                        {summaryItems.map((item, i) => (
+                            <div key={i} className="flex flex-col mb-1.5">
+                                <span className="text-[11px] text-slate-500 font-bold uppercase tracking-wider">{item.label}</span>
+                                <span className="text-slate-800 font-medium leading-snug">{item.value}</span>
+                            </div>
+                        ))}
+                    </div>
+                );
+                
+                setChatHistory((prev) => [
+                    ...prev,
+                    { id: `summary-content-${Date.now()}`, sender: 'bot', text: summaryContent },
+                ]);
+                
+                await sleep(1500);
+                if (!isMounted) return;
+                setCurrentNodeId(node.nextStepId);
             }
         };
 
-        processNode();
+        const alreadyShown = chatHistoryRef.current.some(msg => msg.id.startsWith(`${currentNodeId}-`));
+        if (!alreadyShown) {
+            processNode();
+        }
 
         return () => {
             isMounted = false;
@@ -158,87 +151,84 @@ export default function ConversationWizard() {
     }, [currentNodeId, isOpen]);
 
     const handleChoiceSelect = (choice: any) => {
-        if (!choice?.next) return;
         setChatHistory((prev) => [
             ...prev,
             { id: `user-${Date.now()}`, sender: 'user', text: choice.label },
         ]);
-        if (choice.set) setLeadData((prev) => ({ ...prev, ...choice.set }));
-        setCurrentNodeId(choice.next);
+        
+        const node = carlosMontagemLeadBrain.steps[currentNodeId];
+        
+        let newLeadData = { ...leadData };
+        if (node.type === 'choice' && node.field) {
+            newLeadData[node.field] = choice.value;
+        }
+        if (choice.set) {
+            newLeadData = { ...newLeadData, ...choice.set };
+        }
+        setLeadData(newLeadData);
+        setCurrentNodeId(choice.nextStepId);
     };
 
-    const handleInputSubmit = (value: string) => {
-        const trimmed = value.trim();
-        const node: LeadBrainNode | undefined = ((leadBrain as any).nodes as any)[currentNodeId];
-        if (!node?.next) return;
+    const handleInputSubmit = (value: string, isSkip: boolean = false) => {
+        const node = carlosMontagemLeadBrain.steps[currentNodeId];
+        if (node?.type !== 'text') return;
 
-        if (trimmed) {
-            setChatHistory((prev) => [
-                ...prev,
-                { id: `user-${Date.now()}`, sender: 'user', text: trimmed },
-            ]);
-            if (node.field) {
-                setLeadData((prev) => ({ ...prev, [node.field as string]: trimmed }));
+        const trimmed = value.trim();
+        
+        if (!isSkip) {
+            const error = validateCarlosLeadField(trimmed, node.validations);
+            if (error) {
+                setInputError(error);
+                return;
             }
         }
+
+        setInputError(null);
+        setChatHistory((prev) => [
+            ...prev,
+            { id: `user-${Date.now()}`, sender: 'user', text: isSkip && node.skipLabel ? node.skipLabel : trimmed },
+        ]);
+        
+        if (!isSkip) {
+            setLeadData((prev) => ({ ...prev, [node.field]: trimmed }));
+        }
+        
         setInputVal('');
-        setCurrentNodeId(node.next);
+        setCurrentNodeId(node.nextStepId);
     };
 
-    const handleWhatsAppRedirect = async (node: LeadBrainNode) => {
+    const handleWhatsAppRedirect = async () => {
         setIsRedirecting(true);
-        const finalData = leadDataRef.current;
-        const message = formatTemplate(node.whatsapp?.message_template || [], finalData);
-        const serviceName = finalData.service_type === 'microondas' ? 'Micro-ondas' : 'Montagem de Móveis';
-        const serviceStr = `${serviceName} - ${finalData.lead_summary || ''}`;
-
+        const url = buildCarlosMontagemWhatsAppUrl(leadDataRef.current);
         await new Promise(res => setTimeout(res, 500));
-
-        try {
-            await trackAndRedirect({
-                name: String(finalData.contact_name || ''),
-                service: serviceStr,
-                whatsapp: String(finalData.whatsapp_number || ''),
-                cep: '',
-                address: String(finalData.city_or_neighborhood || ''),
-                photo_url: String(finalData.photo_url || ''),
-            }, message);
-        } catch (err) {
-            console.error('Erro no redirecionamento:', err);
-        } finally {
-            setIsRedirecting(false);
-        }
+        window.location.assign(url);
+        setIsRedirecting(false);
     };
 
     if (!isOpen) return null;
 
-    const currentNode: LeadBrainNode | undefined = ((leadBrain as any).nodes as any)[currentNodeId];
-    const isOutputNode = currentNode?.type === 'output';
+    const currentNode = carlosMontagemLeadBrain.steps[currentNodeId];
+    const isNodeReady = currentNode && chatHistory.some(msg => msg.id.startsWith(`${currentNodeId}-`)) && !isTyping;
 
     return (
         <AnimatePresence>
             {isOpen && (
-                // O contêiner agora usa sm:items-end sm:justify-end para colar a caixa no canto inferior direito
                 <div className="fixed inset-0 z-[100] flex flex-col justify-end items-center sm:items-end sm:justify-end sm:p-6 lg:p-8 bg-slate-900/60 sm:bg-slate-900/40 backdrop-blur-sm pointer-events-auto">
 
-                    {/* Fundo clicável para fechar o chat */}
                     <motion.div
                         initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                         onClick={closeWizard}
                         className="absolute inset-0 cursor-pointer"
                     />
 
-                    {/* Chat Widget Container */}
                     <motion.div
                         initial={{ opacity: 0, y: 50, scale: 0.95 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 50, scale: 0.95 }}
                         transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-                        // A propriedade estática style={ maxWidth: '420px' } garante de forma absoluta que NUNCA irá esticar para a tela inteira num PC
                         className="relative w-full h-full sm:h-[600px] sm:max-h-[85vh] bg-slate-50 sm:rounded-[2rem] flex flex-col shadow-2xl sm:border border-slate-200/60 overflow-hidden z-10 flex-shrink-0"
                         style={{ maxWidth: '420px' }}
                     >
-                        {/* Header Premium do Chat */}
                         <div className="flex items-center justify-between p-4 md:p-5 bg-slate-950 border-b border-slate-800 shrink-0 shadow-sm cursor-default">
                             <div className="flex items-center gap-3">
                                 <div className="relative">
@@ -261,7 +251,6 @@ export default function ConversationWizard() {
                             </button>
                         </div>
 
-                        {/* Área de Mensagens (Rolagem) */}
                         <div className="flex-1 overflow-y-auto p-4 md:p-6 flex flex-col gap-5 bg-slate-50 scroll-smooth custom-scrollbar relative">
                             {chatHistory.map((msg) => {
                                 const isBot = msg.sender === 'bot';
@@ -315,12 +304,10 @@ export default function ConversationWizard() {
                             <div ref={chatEndRef} className="h-2 shrink-0" />
                         </div>
 
-                        {/* Controles de Interação (Botões / Input) */}
-                        {!isTyping && !isRedirecting && currentNode && (
-                            <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:p-5 bg-white border-t border-slate-200/60 z-10 shrink-0">
+                        {!isTyping && !isRedirecting && currentNode && isNodeReady && (
+                            <div className="p-4 pb-[max(1rem,env(safe-area-bottom))] md:p-5 bg-white border-t border-slate-200/60 z-10 shrink-0">
 
-                                {/* Botões (Múltipla Escolha) */}
-                                {(currentNode.type === 'choice' || currentNode.type === 'message') && currentNode.choices && (
+                                {currentNode.type === 'choice' && currentNode.choices && (
                                     <div className="flex flex-col gap-2.5">
                                         {currentNode.choices.map((choice) => (
                                             <button
@@ -337,54 +324,51 @@ export default function ConversationWizard() {
                                     </div>
                                 )}
 
-                                {/* Entrada de Texto Livre */}
-                                {currentNode.type === 'input' && (
+                                {currentNode.type === 'text' && (
                                     <div className="flex flex-col gap-3">
-                                        {currentNode.field === 'photo_url' && (
-                                            <div className="rounded-[1rem] overflow-hidden border border-slate-200/60 bg-slate-50 p-2 mb-1">
-                                                <ImageUpload
-                                                    onUploadSuccess={(url) => {
-                                                        if (url) {
-                                                            setInputVal(url);
-                                                        }
-                                                    }}
-                                                />
+                                        <div className="flex flex-col gap-1">
+                                            <div className="flex items-end gap-2">
+                                                <div className="flex-1 relative">
+                                                    <input
+                                                        type="text"
+                                                        value={inputVal}
+                                                        autoFocus
+                                                        onChange={(e) => {
+                                                            setInputVal(e.target.value);
+                                                            if (inputError) setInputError(null);
+                                                        }}
+                                                        onKeyDown={(e) => e.key === 'Enter' && handleInputSubmit(inputVal)}
+                                                        placeholder={currentNode.placeholder || "Sua resposta..."}
+                                                        className={`w-full bg-slate-50 border ${inputError ? 'border-red-500 focus:border-red-500 focus:ring-red-500/10' : 'border-slate-200 focus:border-amber-500 focus:ring-amber-500/10'} rounded-[1rem] px-4 py-3.5 outline-none focus:bg-white focus:ring-4 transition-all font-medium text-slate-800 placeholder:text-slate-400 text-[14px] shadow-inner`}
+                                                    />
+                                                </div>
+                                                <button
+                                                    onClick={() => handleInputSubmit(inputVal)}
+                                                    disabled={!inputVal.trim()}
+                                                    className="h-[52px] w-[52px] bg-amber-500 text-slate-950 rounded-[1rem] font-bold hover:bg-amber-400 transition-all disabled:opacity-50 disabled:bg-slate-100 disabled:text-slate-400 disabled:border disabled:border-slate-200 flex items-center justify-center shadow-md active:scale-95 flex-shrink-0"
+                                                >
+                                                    <Send size={18} className={inputVal.trim() ? "translate-x-[2px] -translate-y-[2px] transition-transform" : ""} />
+                                                </button>
                                             </div>
-                                        )}
-                                        <div className="flex items-end gap-2">
-                                            <div className="flex-1 relative">
-                                                <input
-                                                    type="text"
-                                                    value={inputVal}
-                                                    autoFocus
-                                                    onChange={(e) => setInputVal(e.target.value)}
-                                                    onKeyDown={(e) => e.key === 'Enter' && handleInputSubmit(inputVal)}
-                                                    placeholder={currentNode.field === 'photo_url' ? "Ou cole o link aqui..." : "Sua resposta..."}
-                                                    className="w-full bg-slate-50 border border-slate-200 rounded-[1rem] px-4 py-3.5 outline-none focus:bg-white focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 transition-all font-medium text-slate-800 placeholder:text-slate-400 text-[14px] shadow-inner"
-                                                />
-                                            </div>
-                                            <button
-                                                onClick={() => handleInputSubmit(inputVal)}
-                                                disabled={!inputVal.trim() && currentNode.field !== 'photo_url'}
-                                                className="h-[52px] w-[52px] bg-amber-500 text-slate-950 rounded-[1rem] font-bold hover:bg-amber-400 transition-all disabled:opacity-50 disabled:bg-slate-100 disabled:text-slate-400 disabled:border disabled:border-slate-200 flex items-center justify-center shadow-md active:scale-95 flex-shrink-0"
-                                            >
-                                                <Send size={18} className={inputVal.trim() ? "translate-x-[2px] -translate-y-[2px] transition-transform" : ""} />
-                                            </button>
+                                            {inputError && (
+                                                <span className="text-red-500 text-xs font-semibold px-2">{inputError}</span>
+                                            )}
                                         </div>
 
-                                        <button
-                                            onClick={() => handleInputSubmit('')}
-                                            className="text-[11px] md:text-[12px] text-slate-400 hover:text-slate-600 font-bold py-1.5 transition-colors text-center w-full uppercase tracking-widest"
-                                        >
-                                            Pular esta etapa
-                                        </button>
+                                        {currentNode.allowSkip && (
+                                            <button
+                                                onClick={() => handleInputSubmit('', true)}
+                                                className="text-[11px] md:text-[12px] text-slate-400 hover:text-slate-600 font-bold py-1.5 transition-colors text-center w-full uppercase tracking-widest"
+                                            >
+                                                {currentNode.skipLabel || 'Pular esta etapa'}
+                                            </button>
+                                        )}
                                     </div>
                                 )}
 
-                                {/* Ação de Saída (WhatsApp) */}
-                                {isOutputNode && (
+                                {currentNode.type === 'terminal' && (
                                     <button
-                                        onClick={() => handleWhatsAppRedirect(currentNode)}
+                                        onClick={() => handleWhatsAppRedirect()}
                                         className="w-full bg-[#25D366] text-white p-4 md:p-5 rounded-[1rem] hover:bg-[#1EBE5D] transition-all font-black text-sm uppercase tracking-widest shadow-lg shadow-[#25D366]/20 flex items-center justify-center gap-3 active:scale-[0.98]"
                                     >
                                         Ir para o WhatsApp <ArrowRight size={18} />
