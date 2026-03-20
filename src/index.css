@@ -1,0 +1,407 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================
+   DESIGN SYSTEM - CARLOSMONTAGEM
+   Refinamento UI/UX Completo
+   ============================================ */
+
+/* CSS Variables */
+:root {
+  /* Cores Principais */
+  --background: 0 0% 100%;
+  --foreground: 222 47% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 11%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 47% 11%;
+  --primary: 38 92% 50%;
+  --primary-foreground: 222 47% 11%;
+  --secondary: 210 40% 96%;
+  --secondary-foreground: 222 47% 11%;
+  --muted: 210 40% 96%;
+  --muted-foreground: 215 16% 47%;
+  --accent: 38 92% 50%;
+  --accent-foreground: 222 47% 11%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 214 32% 91%;
+  --input: 214 32% 91%;
+  --ring: 38 92% 50%;
+  --radius: 1rem;
+
+  /* Cores Dark Mode */
+  --dark-bg: 222 47% 4%;
+  --dark-surface: 222 47% 6%;
+  --dark-elevated: 222 47% 8%;
+  --dark-border: 217 33% 15%;
+
+  /* Sombras */
+  --shadow-soft: 0 2px 15px -3px rgba(0, 0, 0, 0.07), 0 10px 20px -2px rgba(0, 0, 0, 0.04);
+  --shadow-card: 0 4px 20px -4px rgba(0, 0, 0, 0.08);
+  --shadow-elevated: 0 10px 40px -10px rgba(0, 0, 0, 0.12);
+  --shadow-glow-amber: 0 0 40px -10px rgba(245, 158, 11, 0.3);
+
+  /* Transições */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 400ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-bounce: 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ============================================
+   BASE STYLES
+   ============================================ */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ============================================
+   SCROLLBAR CUSTOMIZADO
+   ============================================ */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+  transition: background var(--transition-fast);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* ============================================
+   SELECTION
+   ============================================ */
+
+::selection {
+  background-color: rgba(245, 158, 11, 0.3);
+  color: inherit;
+}
+
+::-moz-selection {
+  background-color: rgba(245, 158, 11, 0.3);
+  color: inherit;
+}
+
+/* ============================================
+   FOCUS STYLES (Acessibilidade)
+   ============================================ */
+
+:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+  transition: outline-offset var(--transition-fast);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+  border-radius: 0.5rem;
+}
+
+/* Remove outline padrão, mantendo acessibilidade */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* ============================================
+   COMPONENTES UTILITÁRIOS
+   ============================================ */
+
+@layer components {
+  /* Section Padding */
+  .section-padding {
+    @apply py-16 md:py-20 lg:py-24;
+  }
+
+  .section-padding-tight {
+    @apply py-12 md:py-16 lg:py-20;
+  }
+
+  /* Surface Cards */
+  .surface-card {
+    @apply rounded-3xl border border-slate-200 bg-white p-6 shadow-soft transition-all duration-300;
+  }
+
+  .surface-card:hover {
+    @apply shadow-soft-lg border-slate-300;
+    transform: translateY(-2px);
+  }
+
+  .surface-card-dark {
+    @apply rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm transition-all duration-300;
+  }
+
+  .surface-card-dark:hover {
+    @apply border-white/20 bg-white/10;
+    transform: translateY(-2px);
+  }
+
+  /* Section Headers */
+  .section-kicker {
+    @apply inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-amber-600;
+  }
+
+  .section-kicker-dark {
+    @apply inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-amber-400;
+  }
+
+  .section-title {
+    @apply mt-4 text-3xl font-black tracking-tight text-slate-950 md:text-4xl lg:text-5xl leading-tight;
+  }
+
+  .section-title-dark {
+    @apply mt-4 text-3xl font-black tracking-tight text-white md:text-4xl lg:text-5xl leading-tight;
+  }
+
+  .section-copy {
+    @apply mt-4 text-base leading-relaxed text-slate-600 md:text-lg;
+  }
+
+  .section-copy-dark {
+    @apply mt-4 text-base leading-relaxed text-slate-300 md:text-lg;
+  }
+
+  /* CTA Buttons */
+  .cta-primary {
+    @apply inline-flex items-center justify-center gap-2.5 rounded-2xl bg-amber-500 px-6 py-4 text-xs font-black uppercase tracking-[0.15em] text-slate-950 transition-all duration-300;
+    box-shadow: 0 4px 20px -4px rgba(245, 158, 11, 0.4);
+  }
+
+  .cta-primary:hover {
+    @apply bg-amber-400;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px -6px rgba(245, 158, 11, 0.5);
+  }
+
+  .cta-primary:active {
+    transform: translateY(0);
+  }
+
+  .cta-secondary {
+    @apply inline-flex items-center justify-center gap-2.5 rounded-2xl border-2 border-slate-200 bg-white px-6 py-4 text-xs font-black uppercase tracking-[0.15em] text-slate-700 transition-all duration-300;
+  }
+
+  .cta-secondary:hover {
+    @apply border-amber-400 bg-amber-50 text-amber-700;
+    transform: translateY(-2px);
+  }
+
+  .cta-secondary-dark {
+    @apply inline-flex items-center justify-center gap-2.5 rounded-2xl border-2 border-white/20 bg-white/5 px-6 py-4 text-xs font-black uppercase tracking-[0.15em] text-white transition-all duration-300 backdrop-blur-sm;
+  }
+
+  .cta-secondary-dark:hover {
+    @apply border-amber-400 bg-amber-500/10 text-amber-400;
+    transform: translateY(-2px);
+  }
+
+  /* Chips/Badges */
+  .chip {
+    @apply inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-600;
+  }
+
+  .chip-dark {
+    @apply inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-300 backdrop-blur-sm;
+  }
+
+  /* Form Inputs */
+  .input-field {
+    @apply w-full rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 text-sm text-slate-900 outline-none transition-all duration-300 placeholder:text-slate-400;
+  }
+
+  .input-field:hover {
+    @apply border-slate-300 bg-slate-100;
+  }
+
+  .input-field:focus {
+    @apply border-amber-400 bg-white;
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.1);
+  }
+
+  .input-field-error {
+    @apply border-red-400 bg-red-50;
+  }
+
+  .input-field-error:focus {
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+  }
+
+  /* Glass Effect */
+  .glass {
+    @apply bg-white/80 backdrop-blur-xl;
+  }
+
+  .glass-dark {
+    @apply bg-slate-950/80 backdrop-blur-xl;
+  }
+
+  /* Gradient Text */
+  .gradient-text {
+    @apply bg-gradient-to-r from-amber-500 to-amber-600 bg-clip-text text-transparent;
+  }
+
+  /* Shimmer Loading Effect */
+  .shimmer {
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.4) 50%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+  }
+
+  /* Scroll Reveal Animation Classes */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+}
+
+/* ============================================
+   ANIMATIONS
+   ============================================ */
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 20px -5px rgba(245, 158, 11, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 40px -5px rgba(245, 158, 11, 0.5);
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes slide-up-fade {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ============================================
+   RESPONSIVE UTILITIES
+   ============================================ */
+
+@media (max-width: 768px) {
+  .section-title {
+    @apply text-2xl;
+  }
+  
+  .section-title-dark {
+    @apply text-2xl;
+  }
+}
+
+/* ============================================
+   REDUCED MOTION (Acessibilidade)
+   ============================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ============================================
+   PRINT STYLES
+   ============================================ */
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  
+  body {
+    background: white !important;
+    color: black !important;
+  }
+}
